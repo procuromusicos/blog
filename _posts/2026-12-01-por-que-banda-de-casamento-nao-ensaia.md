@@ -1,7 +1,7 @@
 ---
-title: Por que banda de casamento não ensaia
+title: Como banda de casamento consegue tocar sem ensaio
 date: 2026-12-01
-resumo: "O saxofonista Evan, do canal FoolishFrankie, mostra como uma banda de casamento nos EUA toca sem ensaio: uma lista grande de músicos, um repertório que todos devem saber e conversa antes da festa."
+resumo: "O saxofonista Evan, do canal FoolishFrankie, mostra como uma banda de casamento nos EUA consegue tocar sem ensaio: uma lista grande de músicos, um repertório que todos devem saber e conversa antes da festa."
 video: eKCZjfZpV7Y
 published: true
 ---
