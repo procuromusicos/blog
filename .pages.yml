@@ -1,0 +1,35 @@
+media:
+  input: assets/img
+  output: /blog/assets/img
+
+content:
+  - name: posts
+    label: Posts
+    type: collection
+    path: _posts
+    view:
+      fields: [title, date]
+    fields:
+      - name: title
+        label: Título
+        type: string
+        required: true
+      - name: date
+        label: Data
+        type: date
+      - name: resumo
+        label: Resumo (aparece na lista, antes do "Leia mais")
+        type: text
+      - name: capa
+        label: Imagem de capa
+        type: image
+      - name: video
+        label: ID do vídeo do YouTube (opcional, ex. eKCZjfZpV7Y)
+        type: string
+      - name: published
+        label: Publicado
+        type: boolean
+        default: true
+      - name: body
+        label: Texto
+        type: rich-text

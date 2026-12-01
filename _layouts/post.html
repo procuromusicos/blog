@@ -1,0 +1,21 @@
+---
+layout: default
+---
+<article>
+  <span class="eyebrow">Pesquisa e bastidores</span>
+  <h1>{{ page.title }}</h1>
+  <p class="meta">{{ page.date | date: "%d/%m/%Y" }}</p>
+  {% if page.video %}
+  <div class="video">
+    <iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/{{ page.video }}?cc_load_policy=1&cc_lang_pref=pt-BR&hl=pt-BR" title="Vídeo do post" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+  </div>
+  {% elsif page.capa %}
+  <img src="{{ page.capa }}" alt="" style="border-radius:12px;margin:1.2rem 0">
+  {% endif %}
+  {{ content }}
+  <div class="cta">
+    <p><strong>Toca ou procura música na região?</strong></p>
+    <p><a class="mais" href="{{ site.site_principal }}#cadastro">Conta pra gente no cadastro</a></p>
+  </div>
+  <p class="nota" style="margin-top:1.6rem"><a href="{{ '/' | relative_url }}">← Todos os posts</a></p>
+</article>

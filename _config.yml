@@ -1,0 +1,16 @@
+title: "procuromusicos.org | blog"
+description: "Pesquisa, bastidores e ideias da cooperativa de músicos procuromusicos.org."
+lang: pt-BR
+url: "https://procuromusicos.github.io"
+# Quando o domínio existir: url "https://blog.procuromusicos.org", baseurl "" e um arquivo CNAME.
+baseurl: "/blog"
+site_principal: "https://procuromusicos.github.io/"
+permalink: /:year/:month/:title/
+timezone: America/Sao_Paulo
+markdown: kramdown
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+exclude:
+  - README.md
+  - .pages.yml
