@@ -5,6 +5,9 @@ url: "https://procuromusicos.github.io"
 # Quando o domínio existir: url "https://blog.procuromusicos.org", baseurl "" e um arquivo CNAME.
 baseurl: "/blog"
 site_principal: "https://procuromusicos.github.io/"
+# URL /exec do Apps Script (site/forms/apps-script.gs) para curtidas, compartilhamentos e comentários.
+# Vazio = modo teste: mostra _data/comentarios_teste.yml e conta só no navegador de cada um.
+api_conversa: ""
 permalink: /:year/:month/:title/
 timezone: America/Sao_Paulo
 markdown: kramdown

@@ -1,0 +1,13 @@
+# Comentários de TESTE, mostrados enquanto o backend (Apps Script) não está ligado.
+# A chave é o slug do post. Apague quando os comentários de verdade entrarem.
+por-que-banda-de-casamento-nao-ensaia:
+  - id: t1
+    nome: usuario-teste
+    avatar: /assets/img/usuario-teste.svg
+    quando: 2026-12-01
+    texto: "Toquei uns 3 anos no Bar do Exemplo, de quinta a sábado, 3 horas por noite. Nunca ganhei mais que R$ 150 por noite, e às vezes era o couvert dividido por 4. Dá uns R$ 50 por hora. Pra mim o mínimo é R$ 100 por hora por músico, fora transporte e equipamento."
+    respostas:
+      - id: t2
+        nome: usuario-teste-2
+        quando: 2026-12-01
+        texto: "Mesma coisa aqui. E ainda pediam pra tocar mais uma hora de graça no fim da noite."

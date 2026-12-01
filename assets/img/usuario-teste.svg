@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Avatar de teste: homem cabeludo de barba">
+  <rect width="96" height="96" fill="#d9e4dc"/>
+  <!-- cabelo atrás, comprido até os ombros -->
+  <path d="M20 44c0-20 12-32 28-32s28 12 28 32v34c-6 4-12 6-16 6l-2-26H38l-2 26c-4 0-10-2-16-6z" fill="#3b2a1e"/>
+  <!-- ombros / camiseta preta -->
+  <path d="M10 96c2-16 16-24 38-24s36 8 38 24z" fill="#111"/>
+  <text x="48" y="90" font-family="Arial,sans-serif" font-size="7" font-weight="700" fill="#fff" text-anchor="middle">MÚSICOS</text>
+  <!-- pescoço e rosto -->
+  <rect x="41" y="58" width="14" height="14" fill="#c99a78"/>
+  <ellipse cx="48" cy="46" rx="15" ry="18" fill="#d9a882"/>
+  <!-- franja e mechas caindo dos lados -->
+  <path d="M32 44c0-14 7-22 16-22s16 8 16 22c-3-7-8-11-16-12-8 1-13 5-16 12z" fill="#3b2a1e"/>
+  <path d="M31 40c-2 12-1 26 3 36l5-2c-3-10-4-22-2-32zM65 40c2 12 1 26-3 36l-5-2c3-10 4-22 2-32z" fill="#4a3526"/>
+  <!-- barba -->
+  <path d="M34 50c2 12 7 18 14 18s12-6 14-18c-3 5-7 7-14 7s-11-2-14-7z" fill="#3b2a1e"/>
+  <!-- olhos e boca -->
+  <circle cx="42" cy="45" r="1.8" fill="#1a1a1a"/><circle cx="54" cy="45" r="1.8" fill="#1a1a1a"/>
+  <path d="M44 56q4 3 8 0" stroke="#7a4b35" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+</svg>

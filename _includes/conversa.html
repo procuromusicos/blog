@@ -1,0 +1,156 @@
+{%- comment -%}
+Curtidas, compartilhamentos, comentários e respostas de cada post.
+Servidor: Apps Script (site/forms/apps-script.gs), URL em site.api_conversa no _config.yml.
+Sem URL, mostra os comentários de teste de _data/comentarios_teste.yml e conta só neste navegador.
+{%- endcomment -%}
+{%- assign teste = site.data.comentarios_teste[page.slug] | default: empty -%}
+<section class="conversa" id="conversa" aria-labelledby="t-conversa" data-post="{{ page.slug }}" data-api="{{ site.api_conversa }}" data-base="{{ site.baseurl }}">
+  <div class="acoes">
+    <button type="button" class="acao curtir" aria-pressed="false"><span aria-hidden="true" class="ic">♡</span> Curtir <b class="n-curtidas">0</b></button>
+    <button type="button" class="acao compartilhar"><span aria-hidden="true" class="ic">↗</span> Compartilhar <b class="n-compart">0</b></button>
+    <a class="acao" href="#t-conversa"><span aria-hidden="true" class="ic">💬</span> Comentários <b class="n-coment">0</b></a>
+  </div>
+  <div class="menu-comp" hidden>
+    <a class="whats" target="_blank" rel="noopener">WhatsApp</a>
+    <button type="button" class="copiar">Copiar link</button>
+  </div>
+  <h2 id="t-conversa">Comentários</h2>
+  <p class="nota aviso-teste" hidden>Os comentários abaixo são de teste. Até ligarmos o servidor, o que você curtir ou escrever fica só no seu navegador.</p>
+  <ol class="coments"></ol>
+  <form class="novo">
+    <label>Seu nome <input name="nome" maxlength="60" required autocomplete="name"></label>
+    <label>Comentário <textarea name="texto" rows="4" maxlength="1500" required></textarea></label>
+    <label class="armadilha" aria-hidden="true">Não preencha <input name="site_url" tabindex="-1" autocomplete="off"></label>
+    <button type="submit" class="btn">Comentar</button>
+  </form>
+  <script type="application/json" class="dados-teste">{{ teste | jsonify }}</script>
+</section>
+<style>
+.conversa{margin-top:2.6rem;border-top:1px solid var(--linha);padding-top:1.4rem}
+.conversa h2{margin-top:1.6rem}
+.acoes{display:flex;flex-wrap:wrap;gap:.5rem}
+.acao{display:inline-flex;align-items:center;gap:.4rem;font:inherit;font-size:.95rem;font-weight:600;color:var(--texto);background:var(--bg);border:1px solid var(--linha);border-radius:999px;padding:.45rem .95rem;cursor:pointer;text-decoration:none}
+.acao:hover{border-color:var(--texto)}
+.acao b{font-variant-numeric:tabular-nums}
+.acao.curtir[aria-pressed=true]{background:var(--marca);color:var(--marca-texto);border-color:var(--marca)}
+.acao.curtir[aria-pressed=true] .ic{color:#e0245e}
+.menu-comp{display:flex;gap:.5rem;margin-top:.6rem}
+.menu-comp a,.menu-comp button{font:inherit;font-size:.9rem;color:var(--texto);background:var(--destaque);border:1px solid var(--linha);border-radius:8px;padding:.35rem .8rem;cursor:pointer;text-decoration:none}
+.coments,.coments ol{list-style:none;margin:0;padding:0}
+.coment{display:grid;grid-template-columns:44px 1fr;gap:.75rem;padding:1rem 0;border-top:1px solid var(--linha)}
+.coments ol .coment{border-top:0;padding:.7rem 0 0}
+.coments ol{margin-top:.2rem;padding-left:.2rem}
+.coment .av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--destaque);display:grid;place-items:center;font-weight:800;color:var(--suave)}
+.coment .quem{font-weight:700}.coment .quem small{font-weight:400;color:var(--suave);margin-left:.4rem}
+.coment .tag{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--linha);border-radius:999px;padding:0 .45rem;margin-left:.4rem;color:var(--suave)}
+.coment p{margin:.2rem 0 .3rem;white-space:pre-line}
+.coment .responder{font:inherit;font-size:.88rem;font-weight:600;color:var(--suave);background:none;border:0;padding:0;cursor:pointer}
+.coment .responder:hover{color:var(--texto);text-decoration:underline}
+.conversa form{display:grid;gap:.7rem;margin-top:1rem}
+.conversa label{display:grid;gap:.3rem;font-weight:600;font-size:.95rem}
+.conversa input,.conversa textarea{font:inherit;font-weight:400;color:var(--texto);background:var(--bg);border:1px solid var(--linha);border-radius:10px;padding:.6rem .7rem;width:100%}
+.conversa input:focus,.conversa textarea:focus{outline:2px solid var(--texto);outline-offset:1px}
+.conversa .armadilha{position:absolute;left:-9999px}
+.conversa .btn{justify-self:start;font:inherit;font-weight:700;background:var(--marca);color:var(--marca-texto);border:0;border-radius:999px;padding:.65rem 1.3rem;cursor:pointer}
+</style>
+<script>
+(function(){
+  var s=document.querySelector('.conversa'); if(!s) return;
+  var API=s.dataset.api, POST=s.dataset.post, BASE=s.dataset.base||'';
+  var url=location.origin+location.pathname;
+  var k=function(x){return 'pm:'+POST+':'+x};
+  var ls={get:function(x,d){try{var v=localStorage.getItem(k(x));return v==null?d:JSON.parse(v)}catch(e){return d}},
+          set:function(x,v){try{localStorage.setItem(k(x),JSON.stringify(v))}catch(e){}}};
+  var st={curtidas:0,compart:0,coments:[]};
+  var esc=function(t){return String(t||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var data=function(q){var d=new Date(q);return isNaN(d)?'':d.toLocaleDateString('pt-BR')};
+
+  function enviar(acao,campos){
+    if(!API) return Promise.resolve(null);
+    var b=new URLSearchParams(campos||{}); b.set('acao',acao); b.set('post',POST);
+    return fetch(API,{method:'POST',body:b}).then(function(r){return r.json()}).catch(function(){return null});
+  }
+  function carregar(){
+    if(API){
+      return fetch(API+'?acao=ler&post='+encodeURIComponent(POST)).then(function(r){return r.json()}).then(function(d){
+        st.curtidas=d.curtidas||0; st.compart=d.compart||0; st.coments=d.coments||[];
+      }).catch(function(){});
+    }
+    // Modo teste: comentários do _data + o que este navegador fez
+    s.querySelector('.aviso-teste').hidden=false;
+    var t=[];try{t=JSON.parse(s.querySelector('.dados-teste').textContent)||[]}catch(e){}
+    t.forEach(function(c){
+      st.coments.push({id:c.id,pai:'',nome:c.nome,avatar:c.avatar?BASE+c.avatar:'',quando:c.quando,texto:c.texto,teste:true});
+      (c.respostas||[]).forEach(function(r){st.coments.push({id:r.id,pai:c.id,nome:r.nome,avatar:r.avatar?BASE+r.avatar:'',quando:r.quando,texto:r.texto,teste:true})});
+    });
+    st.coments=st.coments.concat(ls.get('coments',[]));
+    st.curtidas=ls.get('curtiu',false)?1:0; st.compart=ls.get('compart',0);
+    return Promise.resolve();
+  }
+  function avatar(c){
+    return c.avatar?'<img class="av" src="'+esc(c.avatar)+'" alt="" width="44" height="44">'
+      :'<span class="av" aria-hidden="true">'+esc((c.nome||'?').trim().charAt(0).toUpperCase())+'</span>';
+  }
+  function item(c){
+    var filhos=st.coments.filter(function(r){return r.pai===c.id});
+    return '<li><article class="coment" id="c-'+esc(c.id)+'">'+avatar(c)+'<div>'+
+      '<div class="quem">'+esc(c.nome)+(c.teste?'<span class="tag">teste</span>':'')+'<small>'+data(c.quando)+'</small></div>'+
+      '<p>'+esc(c.texto)+'</p>'+
+      (c.pai?'':'<button type="button" class="responder" data-id="'+esc(c.id)+'">Responder'+(filhos.length?' ('+filhos.length+')':'')+'</button>')+
+      '</div></article>'+(filhos.length?'<ol>'+filhos.map(item).join('')+'</ol>':'')+'</li>';
+  }
+  function pintar(){
+    var raiz=st.coments.filter(function(c){return !c.pai});
+    s.querySelector('.coments').innerHTML=raiz.map(item).join('');
+    s.querySelector('.n-curtidas').textContent=st.curtidas;
+    s.querySelector('.n-compart').textContent=st.compart;
+    s.querySelector('.n-coment').textContent=st.coments.length;
+    s.querySelector('.curtir').setAttribute('aria-pressed',ls.get('curtiu',false)?'true':'false');
+    s.querySelector('.curtir .ic').textContent=ls.get('curtiu',false)?'♥':'♡';
+  }
+
+  s.querySelector('.curtir').addEventListener('click',function(){
+    var on=!ls.get('curtiu',false); ls.set('curtiu',on);
+    st.curtidas=Math.max(0,st.curtidas+(on?1:-1)); pintar();
+    enviar(on?'curtir':'descurtir');
+  });
+  function contaComp(){
+    st.compart++; if(!API) ls.set('compart',st.compart); pintar(); enviar('compartilhar');
+  }
+  var menu=s.querySelector('.menu-comp');
+  menu.querySelector('.whats').href='https://wa.me/?text='+encodeURIComponent(document.title+' '+url);
+  menu.querySelector('.whats').addEventListener('click',contaComp);
+  menu.querySelector('.copiar').addEventListener('click',function(){
+    var b=this; (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(function(){b.textContent='Link copiado'},function(){prompt('Copie o link:',url)});
+    contaComp();
+  });
+  s.querySelector('.compartilhar').addEventListener('click',function(){
+    if(navigator.share){ navigator.share({title:document.title,url:url}).then(contaComp,function(){}); }
+    else menu.hidden=!menu.hidden;
+  });
+
+  function comentar(form,pai){
+    var f=new FormData(form); if(f.get('site_url')) return;
+    var c={id:'l'+Date.now(),pai:pai||'',nome:String(f.get('nome')).trim(),texto:String(f.get('texto')).trim(),quando:new Date().toISOString()};
+    if(!c.nome||!c.texto) return;
+    try{localStorage.setItem('pm:nome',c.nome)}catch(e){}
+    st.coments.push(c);
+    if(!API) ls.set('coments',ls.get('coments',[]).concat([c]));
+    else enviar('comentar',{pai:c.pai,nome:c.nome,texto:c.texto}).then(function(d){ if(d&&d.id) c.id=d.id; });
+    pintar(); form.reset(); lembrarNome();
+    var el=document.getElementById('c-'+c.id); if(el) el.scrollIntoView({block:'center'});
+  }
+  function lembrarNome(){ try{var n=localStorage.getItem('pm:nome'); if(n) s.querySelectorAll('input[name=nome]').forEach(function(i){ if(!i.value) i.value=n; });}catch(e){} }
+  s.querySelector('form.novo').addEventListener('submit',function(e){e.preventDefault();comentar(this,'')});
+  s.querySelector('.coments').addEventListener('click',function(e){
+    var b=e.target.closest('.responder'); if(!b) return;
+    var box=b.parentNode, ja=box.querySelector('form'); if(ja){ja.remove();return;}
+    var f=s.querySelector('form.novo').cloneNode(true); f.classList.remove('novo');
+    f.querySelector('.btn').textContent='Responder';
+    f.addEventListener('submit',function(ev){ev.preventDefault();comentar(this,b.dataset.id)});
+    box.appendChild(f); lembrarNome(); f.querySelector('textarea').focus();
+  });
+
+  carregar().then(function(){pintar();lembrarNome()});
+})();
+</script>
