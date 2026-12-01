@@ -34,7 +34,7 @@ Sem URL, mostra os comentários de teste de _data/comentarios_teste.yml e conta 
 .acao b{font-variant-numeric:tabular-nums}
 .acao.curtir[aria-pressed=true]{background:var(--marca);color:var(--marca-texto);border-color:var(--marca)}
 .acao.curtir[aria-pressed=true] .ic{color:#e0245e}
-.menu-comp{display:flex;gap:.5rem;margin-top:.6rem}
+.menu-comp[hidden]{display:none}.menu-comp{display:flex;gap:.5rem;margin-top:.6rem}
 .menu-comp a,.menu-comp button{font:inherit;font-size:.9rem;color:var(--texto);background:var(--destaque);border:1px solid var(--linha);border-radius:8px;padding:.35rem .8rem;cursor:pointer;text-decoration:none}
 .coments,.coments ol{list-style:none;margin:0;padding:0}
 .coment{display:grid;grid-template-columns:44px 1fr;gap:.75rem;padding:1rem 0;border-top:1px solid var(--linha)}
@@ -63,7 +63,7 @@ Sem URL, mostra os comentários de teste de _data/comentarios_teste.yml e conta 
           set:function(x,v){try{localStorage.setItem(k(x),JSON.stringify(v))}catch(e){}}};
   var st={curtidas:0,compart:0,coments:[]};
   var esc=function(t){return String(t||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
-  var data=function(q){var d=new Date(q);return isNaN(d)?'':d.toLocaleDateString('pt-BR')};
+  var data=function(q){var d=/^\d{4}-\d\d-\d\d$/.test(q)?new Date(q+'T12:00:00'):new Date(q);return isNaN(d)?'':d.toLocaleDateString('pt-BR')};
 
   function enviar(acao,campos){
     if(!API) return Promise.resolve(null);
